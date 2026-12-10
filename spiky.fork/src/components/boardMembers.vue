@@ -65,7 +65,7 @@ onBeforeUnmount(() => controller?.abort())
           </li>  
            
         </ul>
-      </div><div style="padding:50px"><RouterLink to="/about#board" ><a class="welcome-btn">Conoce a tus Representantes!</a></RouterLink></div>
+      </div><div style="padding:50px"><RouterLink to="/about#board" ><a class="join-us__link">Conoce a tus Representantes!</a></RouterLink></div>
     </div>
 
   </section>
@@ -73,6 +73,7 @@ onBeforeUnmount(() => controller?.abort())
 </template>
 
 <style scoped>
+.join-us__link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding: 10px 20px;border-radius:8px;background:#206444;color:#fff;font-size:20px;font-weight:500;text-decoration:none;box-shadow:0 8px 20px rgba(23,75,49,.18)}.join-us__link:hover{background:#164d33}.join-us__link:focus-visible{outline:3px solid rgba(32,100,68,.35);outline-offset:4px}
 .board {
   padding: 72px 32px 80px;
   background: #f1f8f4;

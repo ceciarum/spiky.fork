@@ -7,6 +7,7 @@ import missionIcon from '../assets/mission.svg';
 import visionIcon from '../assets/vision.svg';
 import BottomBar from '../components/bottomBar.vue';
 import BoardMembers from '../components/boardMembers.vue';
+import JoinUs from '../components/joinUs.vue';
 
 const missionText = `Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 Aenean sollicitudin sapien purus, vel ultrices sapien viverra id.
@@ -47,5 +48,6 @@ Cras ante lacus, posuere vitae odio ut, gravida aliquam tellus.`;
    
 
    <BoardMembers />
+   <JoinUs />
    <BottomBar />
 </template>
