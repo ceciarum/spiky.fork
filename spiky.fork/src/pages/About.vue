@@ -54,14 +54,14 @@ const goals = [
         compact
         title="¿Quiénes somos?"
         :icon="teamIcon"
-        text="Somos el Capítulo Estudiantil del Colegio de Ingenieros y Agrimensores de Puerto Rico en el Recinto Universitario de Mayagüez."
+        text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. "
       />
       <hr />
       <ReusableTitleTextIcon
         compact
         title="¿Qué hacemos?"
         :icon="workshopsIcon"
-        text="Conectamos a estudiantes de ingeniería y agrimensura con profesionales del Colegio a través de charlas, talleres y proyectos de servicio."
+        text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
       />
       <hr class="row-divider" />
       <ReusableTitleTextIcon compact v-bind="mission" />
