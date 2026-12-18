@@ -3,51 +3,71 @@
 import TopBar  from '../components/topBar.vue';
 import WelcomePoster from '../components/welcomePoster.vue';
 import ReusableTitleTextIcon from '../components/reusableTitleTextIcon.vue';
-import missionIcon from '../assets/mission.svg';
-import visionIcon from '../assets/vision.svg';
+import { mission, vision } from '../data/principles.js';
 import BottomBar from '../components/bottomBar.vue';
 import BoardMembers from '../components/boardMembers.vue';
+import NewsBoard from '../components/newsBoard.vue';
 import JoinUs from '../components/joinUs.vue';
-
-const missionText = `Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-Aenean sollicitudin sapien purus, vel ultrices sapien viverra id.
-Suspendisse sed lorem vitae felis sagittis egestas.
-Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.
-Donec arcu massa, vehicula vitae massa id, commodo cursus dolor.
-Curabitur tempus diam nulla, convallis ultrices nunc interdum egestas.
-Quisque vitae lectus eu turpis viverra tincidunt. Nulla non elit nec tortor sodales porta.
-Cras ante lacus, posuere vitae odio ut, gravida aliquam tellus.`;
-
-const visionText = `Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-Aenean sollicitudin sapien purus, vel ultrices sapien viverra id.
-Suspendisse sed lorem vitae felis sagittis egestas.
-Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.
-Donec arcu massa, vehicula vitae massa id, commodo cursus dolor.
-Curabitur tempus diam nulla, convallis ultrices nunc interdum egestas.
-Quisque vitae lectus eu turpis viverra tincidunt. Nulla non elit nec tortor sodales porta.
-Cras ante lacus, posuere vitae odio ut, gravida aliquam tellus.`;
+import SocialMedia from '../components/socialMedia.vue';
 </script>
 
 <template>
+  <div class="home-header">
     <TopBar />
-    <WelcomePoster />
-    <ReusableTitleTextIcon
-      id="about"
-      title="Nuestra Misión"
-      :text="missionText"
-      :icon="missionIcon"
-      leftmost="text"
-    />
-    <ReusableTitleTextIcon
-      id="about2"
-      title="Nuestra Visión"
-      :text="visionText"
-      :icon="visionIcon"
-      leftmost="icon"
-    />
-   
-
-   <BoardMembers />
-   <JoinUs />
-   <BottomBar />
+    <hr />
+  </div>
+  <WelcomePoster />
+  <hr />
+  <div id="about" class="home-principles" lang="es">
+    <ReusableTitleTextIcon compact v-bind="mission" />
+    <hr />
+    <ReusableTitleTextIcon id="about2" compact v-bind="vision" />
+  </div>
+  <hr />
+  <BoardMembers />
+  <hr />
+  <NewsBoard preview />
+  <hr />
+  <JoinUs />
+  <hr />
+  <SocialMedia />
+  <hr />
+  <BottomBar class="home-footer" />
 </template>
+
+<style scoped>
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.home-header .top-bar { position: relative; border-bottom: 0; }
+.home-footer.bot-bar { border-top: 0; }
+hr {
+  position: relative;
+  margin: 0;
+  border: 0;
+  height: 5px;
+  background: #008031;
+}
+.home-principles {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: start;
+  gap: clamp(28px, 4vw, 56px);
+  padding: clamp(44px, 5vw, 72px) max(6vw, (100% - 1120px) / 2);
+  background: #fff;
+  letter-spacing: normal;
+}
+.home-principles hr {
+  height: auto;
+  align-self: stretch;
+}
+@media (max-width: 800px) {
+  .home-principles {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1px auto;
+    padding-inline: max(22px, 6vw);
+  }
+}
+</style>

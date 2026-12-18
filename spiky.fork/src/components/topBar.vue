@@ -55,3 +55,37 @@ const visiblePages = computed(() => {
 
 
 </script>
+
+<style scoped>
+@media (max-width: 960px) {
+  .top-bar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 10px;
+    padding: 8px 16px;
+    border-bottom-width: 4px;
+  }
+  .cecia { display: block; width: 52px; }
+  .title { font-size: 22px; line-height: 1.2; margin: 0; }
+  .subtitle, .header-low-poly { display: none; }
+  .top-bar__nav {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+  }
+  .top-bar__nav a {
+    padding: 14px 2px;
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 540px) and (max-width: 960px) and (max-height: 500px) {
+  .top-bar { grid-template-columns: auto auto 1fr; padding: 6px 10px; }
+  .top-bar__nav { grid-column: 3; }
+  .title { font-size: 18px; }
+  .cecia { width: 42px; }
+}
+</style>

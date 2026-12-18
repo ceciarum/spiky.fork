@@ -1,16 +1,17 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+defineProps({ formUrl: { type: String, default: '' } })
 </script>
 
 <template>
   <section class="join-us" aria-labelledby="join-us-title">
     <div class="join-us__content">
-      <p class="join-us__eyebrow">FORMA PARTE DEL CAPÍTULO</p>
       <h2 id="join-us-title">Construye, conecta y crece con nosotros.</h2>
       <p>
-        Conoce cómo integrarte a CECIA–RUM y completa nuestra solicitud de interés en línea.
+        {{ formUrl ? 'Completa la solicitud de interés para unirte a CECIA-RUM.' : 'Conoce los beneficios de la membresía y cómo unirte a CECIA-RUM.' }}
       </p>
-      <RouterLink class="join-us__link" to="/join">Quiero unirme</RouterLink>
+      <a v-if="formUrl" class="join-us__link" :href="formUrl">Completar solicitud</a>
+      <RouterLink v-else class="join-us__link" to="/join">Quiero unirme</RouterLink>
     </div>
     <div class="join-us__mark" aria-hidden="true">CECIA</div>
   </section>

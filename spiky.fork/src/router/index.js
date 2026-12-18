@@ -32,7 +32,10 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  scrollBehavior() {
+  scrollBehavior(to) {
+    if (to.name === 'about' && to.hash === '#board') {
+      return { el: '#board', top: 128 }
+    }
     return { top: 0 }
   }
 })

@@ -49,14 +49,48 @@ export function parseBoardMembers(source) {
   if (new Set(headers).size !== headers.length || required.some((key) => !headers.includes(key))) {
     throw new Error('CSV must include position, name, degree, and photo headers.')
   }
+  // A role may be entered before the member's details are available.
+  const columns = required.map(key => [key, headers.indexOf(key)])
   return rows.map((values, index) => {
-    if (values.length !== headers.length) throw new Error(`Invalid column count in record ${index + 2}.`)
-    const member = Object.fromEntries(headers.map((header, column) => [header, values[column]]))
-    if (!member.position || !member.name || !member.degree) {
-      throw new Error(`Missing member details in record ${index + 2}.`)
-    }
-    return Object.fromEntries(required.map((key) => [key, member[key]]))
-  })
+    if (values.length > headers.length) throw new Error(`Too many columns in record ${index + 2}.`)
+    return Object.fromEntries(columns.map(([key, column]) => [key, values[column] ?? '']))
+  }).filter(member => member.position || member.name)
+}
+
+const positionColors = [
+  [/^president[ae]\b/, '#206444'],
+  [/^vicepresident[ae]\b/, '#1d56af'],
+  [/^secretari[oa]\b/, '#7735a5'],
+  [/^sub[- ]?secretari[oa]\b/, '#a52865'],
+  [/^tesorer[oa]\b/, '#925600'],
+  [/^consejer[oa]\b/, '#007161'],
+  [/^auditora?\b/, '#ac3039'],
+  [/^(relacionistas? public[oa]s?|relaciones publicas|public relations|prs?)\b/, '#ae430e'],
+  [/^social media manager\b/, '#4b42a8'],
+]
+
+export function groupBoardMembers(members, directory) {
+  const featuredCount = 5
+  const board = { id: 'board', featured: [], compact: [], pending: [] }
+  const representatives = { id: 'representatives', featured: [], compact: [], pending: [] }
+
+  for (const member of members) {
+    if (!directory && board.featured.length === featuredCount) break
+    if (!directory && !member.name) continue
+
+    const role = member.position.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const isRepresentative = /^(representantes?|representatives?)\b/.test(role)
+    const group = directory && isRepresentative ? representatives : board
+    const color = isRepresentative ? '#086782' : positionColors.find(([pattern]) => pattern.test(role))?.[1]
+    const entry = { ...member, color }
+    if (!member.name) group.pending.push(entry)
+    else if (group === board && board.featured.length < featuredCount) board.featured.push(entry)
+    else group.compact.push(entry)
+  }
+
+  return [board, representatives].filter(group =>
+    group.featured.length || group.compact.length || group.pending.length
+  )
 }
 
 export function resolveMemberPhoto(photo, baseUrl) {

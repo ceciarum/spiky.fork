@@ -60,7 +60,7 @@ const pages = [
 
 <style scoped>
 .bot-bar {
-  border-top: 10px solid #387563;
+
   box-sizing: border-box;
   width: 100%;
   padding: 68px 24px 12px;
@@ -203,6 +203,7 @@ const pages = [
 
   .bot-bar__logos {
     margin-top: 30px;
+    gap: clamp(4px, 2vw, 12px);
   }
 
   .bot-bar .bot-bar__copyright {
