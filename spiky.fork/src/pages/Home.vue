@@ -1,7 +1,7 @@
 
 <script setup>
 import TopBar  from '../components/topBar.vue';
-import WelcomePoster from '../components/welcomePoster.vue';
+// import WelcomePoster from '../components/welcomePoster.vue';
 import ReusableTitleTextIcon from '../components/reusableTitleTextIcon.vue';
 import { mission, vision } from '../data/principles.js';
 import BottomBar from '../components/bottomBar.vue';
