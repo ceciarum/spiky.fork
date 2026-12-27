@@ -358,4 +358,8 @@ function instagramEmbedUrl(url) {
 }
 .board.board--single { padding: 0; background: transparent; }
 .board--single .announcement-list { grid-template-columns: minmax(0, 1fr); }
+.announcement__content > p,
+.expanded-card__copy {
+  white-space: pre-line;
+}
 </style>
