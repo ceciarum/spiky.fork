@@ -81,14 +81,17 @@ async function logout() {
     <ContentEditor v-if="state === 'ready'" ref="editor" :key="user.uid" />
     <div v-else class="gate">
       <section>
-        <h1>CEP CECIA-RUM</h1>
+        <h1 style="align-items: center;">CEP</h1>
         <p v-if="state === 'checking'" role="status">Verificando acceso…</p>
         <template v-else-if="state === 'login'">
-          <p>Authorized editors only. Verify with Google to edit Contents</p>
-          <button class="primary" @click="login">Verify with Google <span>→</span></button>
+          <p>Enter your credentials below</p>
+          <button class="primary google-login" @click="login">
+            Verify with Google
+            <img src="../assets/google-sign-in.png" width="40" height="40" alt="" />
+          </button>
           <p v-if="problem" role="alert">{{ problem }}</p>
         </template>
-        <p v-else-if="state === 'config'" role="alert">Falta la configuración de Firebase. Consulta la guía de administración del proyecto.</p>
+        <p v-else-if="state === 'config'" role="alert">Config not found.</p>
         <template v-else>
           <p v-if="state === 'denied'">Access Denied. Share your UID with an Administrator to get access.</p>
           <p v-else role="alert">No permissions found.</p>
@@ -153,7 +156,8 @@ section {
 h1 { margin: 22px 0 12px; font-size: 34px; line-height: 1.1; letter-spacing: -1px; }
 p { color: #52685c; line-height: 1.65; }
 code { display: block; color: #294537; background: #eaf3ef; margin-top: 16px; padding: 10px; }
-.gate button.primary { display: flex; width: 100%; margin-top: 24px; padding: 14px 18px; justify-content: space-between; }
+.gate button.primary { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 24px; padding: 14px 18px; justify-content: space-between; }
+.gate button.google-login { padding: 4px 5px 4px 18px; }
 [role=alert] { color: #963e29; margin-top: 16px; }
 @media (max-width: 640px) { small { display: none; } }
 </style>
