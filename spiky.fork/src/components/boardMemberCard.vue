@@ -1,4 +1,5 @@
 <script setup>
+import { useLanguage } from '../i18n/index.js'
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
@@ -12,6 +13,7 @@ const initials = computed(() => {
 })
 const photoFailed = ref(false)
 watch(() => props.member.photo, () => { photoFailed.value = false })
+const { t } = useLanguage()
 </script>
 
 <template>
@@ -24,7 +26,7 @@ watch(() => props.member.photo, () => { photoFailed.value = false })
       <img
         v-if="member.photo && !photoFailed"
         :src="member.photo"
-        :alt="`Retrato de ${member.name}`"
+        :alt="t.portrait(member.name)"
         loading="lazy"
         decoding="async"
         @error="photoFailed = true"
@@ -32,7 +34,7 @@ watch(() => props.member.photo, () => { photoFailed.value = false })
       <div v-else-if="showInitials" class="member-card__initials" aria-hidden="true">
         {{ initials }}
       </div>
-      <div v-else class="member-card__placeholder" aria-label="Fotografía no disponible" role="img">
+      <div v-else class="member-card__placeholder" :aria-label="t.missingPhoto" role="img">
         <svg viewBox="0 0 160 180" fill="none" aria-hidden="true">
           <circle cx="80" cy="60" r="29" />
           <path d="M26 160v-16a54 54 0 0 1 108 0v16" />

@@ -3,12 +3,14 @@
 import TopBar  from '../components/topBar.vue';
 import WelcomePoster from '../components/welcomePoster.vue';
 import ReusableTitleTextIcon from '../components/reusableTitleTextIcon.vue';
-import { mission, vision, whos, whats } from '../data/principles.js';
+import { usePrinciples } from '../data/principles.js';
 import BottomBar from '../components/bottomBar.vue';
 import BoardMembers from '../components/boardMembers.vue';
 import NewsBoard from '../components/newsBoard.vue';
 import JoinUs from '../components/joinUs.vue';
 import SocialMedia from '../components/socialMedia.vue';
+
+const principles = usePrinciples()
 </script>
 
 <template>
@@ -18,10 +20,10 @@ import SocialMedia from '../components/socialMedia.vue';
   </div>
   <WelcomePoster />
   <hr />
-  <div id="about" class="home-principles" lang="es">
-    <ReusableTitleTextIcon compact v-bind="whos" />
+  <div id="about" class="home-principles">
+    <ReusableTitleTextIcon compact v-bind="principles.who" />
     <hr />
-    <ReusableTitleTextIcon id="about2" compact v-bind="whats" />
+    <ReusableTitleTextIcon id="about2" compact v-bind="principles.what" />
   </div>
   <hr />
   <BoardMembers />

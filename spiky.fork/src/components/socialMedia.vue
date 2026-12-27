@@ -1,14 +1,16 @@
 <script setup>
+import { useLanguage } from '../i18n/index.js'
 // Add the full profile URLs to activate each link.
 const profiles = [
   { name: 'Instagram', url: '' },
   { name: 'LinkedIn', url: '' },
 ]
+const { t } = useLanguage()
 </script>
 
 <template>
-  <section class="social" lang="es" aria-labelledby="social-title">
-    <h2 id="social-title">Síguenos en nuestras redes!</h2>
+  <section class="social" aria-labelledby="social-title">
+    <h2 id="social-title">{{ t.follow }}</h2>
     <div class="social__profiles">
       <component
         v-for="profile in profiles"
@@ -29,7 +31,7 @@ const profiles = [
         </svg>
         <span>
           {{ profile.name }}
-          <small>{{ profile.url ? 'Ver perfil ↗' : 'Próximamente' }}</small>
+          <small>{{ profile.url ? t.profile : t.soon }}</small>
         </span>
       </component>
     </div>

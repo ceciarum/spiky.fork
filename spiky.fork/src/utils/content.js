@@ -1,12 +1,14 @@
 import { parseBoardMembers, parseCsvRows } from './boardMembers.js'
 
 const months = 'ENE FEB MAR ABR MAY JUN JUL AGO SEP OCT NOV DIC'.split(' ')
+const englishMonths = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')
 const pad = n => String(n).padStart(2, '0')
 
-export function displayDate(iso) {
+export function displayDate(iso, language = 'es') {
   if (!iso) return '—'
   const [year, month, day] = iso.split('-')
-  return [day, months[Number(month) - 1], year].join(' ')
+  const labels = language === 'en' ? englishMonths : months
+  return [day, labels[Number(month) - 1], year].join(' ')
 }
 
 export function isoDate(value) {

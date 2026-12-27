@@ -1,10 +1,15 @@
+<script setup>
+import { useLanguage } from '../i18n/index.js'
+const { t } = useLanguage()
+</script>
+
 <template>
-  <section class="welcome-poster" aria-labelledby="welcome-title" lang="es">
+  <section class="welcome-poster" aria-labelledby="welcome-title">
     <img src="../assets/celis.jpg" alt="" fetchpriority="high" />
     <div class="welcome-poster__content">
       <h1 id="welcome-title">CECIA - RUM</h1>
-      <p>Capítulo Estudiantil del <br />Colegio de Ingenieros y Agrimensores</p>
-      <a href="#about" class="join-us__link">Conócenos!</a>
+      <p>{{ t.chapter }}<br />{{ t.college }}</p>
+      <a href="#about" class="join-us__link">{{ t.learn }}</a>
     </div>
   </section>
 </template>

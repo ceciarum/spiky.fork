@@ -1,17 +1,19 @@
 <script setup>
+import { useLanguage } from '../i18n/index.js'
 import { RouterLink } from 'vue-router'
 defineProps({ formUrl: { type: String, default: '' } })
+const { t } = useLanguage()
 </script>
 
 <template>
   <section class="join-us" aria-labelledby="join-us-title">
     <div class="join-us__content">
-      <h2 id="join-us-title">Construye, conecta y crece con nosotros.</h2>
+      <h2 id="join-us-title">{{ t.joinHeading }}</h2>
       <p>
-        {{ formUrl ? 'Completa la solicitud de interés para unirte a CECIA-RUM.' : 'Conoce los beneficios de la membresía y cómo unirte a CECIA-RUM.' }}
+        {{ formUrl ? t.interest : t.membership }}
       </p>
-      <a v-if="formUrl" class="join-us__link" :href="formUrl">Completar solicitud</a>
-      <RouterLink v-else class="join-us__link" to="/join">Quiero unirme</RouterLink>
+      <a v-if="formUrl" class="join-us__link" :href="formUrl">{{ t.apply }}</a>
+      <RouterLink v-else class="join-us__link" to="/join">{{ t.join }}</RouterLink>
     </div>
     <div class="join-us__mark" aria-hidden="true">CECIA</div>
   </section>

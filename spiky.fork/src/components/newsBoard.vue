@@ -1,13 +1,22 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useLanguage } from '../i18n/index.js'
+import { localizeAnnouncement } from '../i18n/content.js'
 import { displayDate, loadPublic } from '../utils/content.js'
 
+const { language, t } = useLanguage()
 const props = defineProps({ preview: Boolean, previewItem: Object })
 const viewMode = ref('list')
-const expandedAnnouncement = ref(null)
-const announcements = ref([])
-const loadError = ref('')
+const selectedId = ref(null)
+const records = ref([])
+const announcements = computed(() => records.value.map(item => localizeAnnouncement(item, language.value)))
+const expandedAnnouncement = computed(() => {
+  if (selectedId.value === null) return null
+  const items = props.previewItem ? visibleAnnouncements.value : announcements.value
+  return items.find(item => item.id === selectedId.value)
+})
+const loadError = ref(false)
 const loading = ref(true)
 const visibleAnnouncements = computed(() => {
   if (props.previewItem) return [{ ...props.previewItem, date: displayDate(props.previewItem.date) }]
@@ -20,28 +29,22 @@ const closeButton = ref(null)
 let opener
 function openAnnouncement(item, event) {
   opener = event.currentTarget
-  expandedAnnouncement.value = item
+  selectedId.value = item.id
   nextTick(() => closeButton.value?.focus())
 }
 
 function closeExpanded() {
-  expandedAnnouncement.value = null
+  selectedId.value = null
   opener?.focus({ preventScroll: true })
 }
 
-const monthNumbers = { ENE: 0, FEB: 1, MAR: 2, ABR: 3, MAY: 4, JUN: 5, JUL: 6, AGO: 7, SEP: 8, OCT: 9, NOV: 10, DIC: 11 }
-
-function announcementDate(value) {
-  const [day, month, year] = value.split(' ')
-  return new Date(Number(year), monthNumbers[month], Number(day))
-}
-
 function dateKey(date) {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+  const pad = value => String(value).padStart(2, '0')
+  return [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('-')
 }
 
 function eventTime(announcement) {
-  return announcement.location.split('·')[1]?.trim() || 'Hora por confirmar'
+  return announcement.location.split('·')[1]?.trim() || t.value.timePending
 }
 
 const calendarWeeks = computed(() => {
@@ -56,7 +59,7 @@ const calendarWeeks = computed(() => {
       date.setDate(monday.getDate() + weekIndex * 7 + dayIndex)
       return {
         date,
-        events: announcements.value.filter((announcement) => dateKey(announcementDate(announcement.date)) === dateKey(date)),
+        events: announcements.value.filter((announcement) => announcement.isoDate === dateKey(date)),
       }
     }),
   )
@@ -69,7 +72,7 @@ const hasCalendarEvents = computed(() =>
 const calendarRange = computed(() => {
   const first = calendarWeeks.value[0][0].date
   const last = calendarWeeks.value[3][6].date
-  const format = (date) => date.toLocaleDateString('es-PR', { day: 'numeric', month: 'short' })
+  const format = (date) => date.toLocaleDateString(language.value === 'en' ? 'en-US' : 'es-PR', { day: 'numeric', month: 'short' })
   return `${format(first)} – ${format(last)}`
 })
 
@@ -79,10 +82,9 @@ onMounted(async () => {
     return
   }
   try {
-    const rows = await loadPublic('announcements')
-    announcements.value = rows.map(item => ({ ...item, date: displayDate(item.date) }))
+    records.value = await loadPublic('announcements')
   } catch (error) {
-    loadError.value = 'No se pudieron cargar los anuncios. Intenta nuevamente más tarde.'
+    loadError.value = true
     console.error('Unable to load announcements:', error)
   } finally {
     loading.value = false
@@ -104,25 +106,25 @@ function instagramEmbedUrl(url) {
 </script>
 
 <template>
-  <section class="board" :class="{ 'board--preview': preview, 'board--single': previewItem }" lang="es" :aria-labelledby="previewItem ? undefined : 'board-title'">
+  <section class="board" :class="{ 'board--preview': preview, 'board--single': previewItem }" :aria-labelledby="previewItem ? undefined : 'board-title'">
     <div v-if="!previewItem" class="board__heading">
-      <h2 id="board-title">{{ preview ? 'Anuncios' : 'Tablón de anuncios' }}</h2>
+      <h2 id="board-title">{{ preview ? t.nav.news : t.bulletin }}</h2>
       <RouterLink v-if="preview" class="all-news" to="/news">
-        Ver todos los anuncios
+        {{ t.allNews }}
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
       </RouterLink>
-      <div v-else class="view-switch" aria-label="Seleccionar vista">
-        <button type="button" :class="{ 'is-active': viewMode === 'list' }" :aria-pressed="viewMode === 'list'" @click="viewMode = 'list'">Lista</button>
-        <button type="button" :class="{ 'is-active': viewMode === 'calendar' }" :aria-pressed="viewMode === 'calendar'" @click="viewMode = 'calendar'">Calendario</button>
+      <div v-else class="view-switch" :aria-label="t.view">
+        <button type="button" :class="{ 'is-active': viewMode === 'list' }" :aria-pressed="viewMode === 'list'" @click="viewMode = 'list'">{{ t.list }}</button>
+        <button type="button" :class="{ 'is-active': viewMode === 'calendar' }" :aria-pressed="viewMode === 'calendar'" @click="viewMode = 'calendar'">{{ t.calendar }}</button>
       </div>
     </div>
 
     <div v-if="viewMode === 'list'" class="announcement-list" aria-live="polite">
-      <p v-if="loading" class="board__status">Cargando anuncios…</p>
-      <p v-else-if="!visibleAnnouncements.length && !loadError" class="board__status">Aún no hay anuncios.</p>
-      <p v-if="loadError" class="load-error" role="alert">{{ loadError }}</p>
+      <p v-if="loading" class="board__status">{{ t.newsLoading }}</p>
+      <p v-else-if="!visibleAnnouncements.length && !loadError" class="board__status">{{ t.newsEmpty }}</p>
+      <p v-if="loadError" class="load-error" role="alert">{{ t.newsError }}</p>
       <article
         v-for="announcement in visibleAnnouncements"
         :key="announcement.id"
@@ -130,18 +132,18 @@ function instagramEmbedUrl(url) {
         :class="{ 'announcement--featured': announcement.featured }"
         role="button"
         tabindex="0"
-        :aria-label="`Ampliar anuncio: ${announcement.title}`"
+        :aria-label="t.open(announcement.title)"
         @click="openAnnouncement(announcement, $event)"
         @keydown.enter="openAnnouncement(announcement, $event)"
         @keydown.space.prevent="openAnnouncement(announcement, $event)"
       >
-        <div class="announcement__date" :aria-label="`Publicado el ${announcement.date}`">
+        <div class="announcement__date" :aria-label="t.published(announcement.date)">
           <span>{{ announcement.date.split(' ')[0] }}</span><small>{{ announcement.date.split(' ').slice(1).join(' ') }}</small>
         </div>
         <div class="announcement__content">
           <div class="announcement__meta">
             <span class="category">{{ announcement.category }}</span>
-            <span v-if="announcement.featured" class="pinned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-2 2-1.5-1.5-4 4v3L12 19l-3.5-3.5-4 4-1-1 4-4L4 11l1.5-1.5h3l4-4L11 4l3-1Z" /></svg>Fijado</span>
+            <span v-if="announcement.featured" class="pinned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-2 2-1.5-1.5-4 4v3L12 19l-3.5-3.5-4 4-1-1 4-4L4 11l1.5-1.5h3l4-4L11 4l3-1Z" /></svg>{{ t.pinned }}</span>
           </div>
           <h3>{{ announcement.title }}</h3>
           <p>{{ announcement.excerpt }}</p>
@@ -152,11 +154,11 @@ function instagramEmbedUrl(url) {
         </svg>
       </article>
     </div>
-    <p v-else-if="loadError" class="load-error" role="alert">{{ loadError }}</p>
+    <p v-else-if="loadError" class="load-error" role="alert">{{ t.newsError }}</p>
     <div v-else class="calendar-wrap">
-      <div class="calendar-meta"><strong>Próximas 4 semanas</strong><span>{{ calendarRange }}</span></div>
-      <div class="calendar" role="grid" aria-label="Calendario de anuncios para las próximas cuatro semanas">
-        <div v-for="label in ['L', 'M', 'X', 'J', 'V', 'S', 'D']" :key="label" class="calendar__weekday" role="columnheader">{{ label }}</div>
+      <div class="calendar-meta"><strong>{{ t.nextWeeks }}</strong><span>{{ calendarRange }}</span></div>
+      <div class="calendar" role="grid" :aria-label="t.calendarLabel">
+        <div v-for="label in t.weekdays" :key="label" class="calendar__weekday" role="columnheader">{{ label }}</div>
         <template v-for="(week, weekIndex) in calendarWeeks" :key="weekIndex">
           <div v-for="day in week" :key="dateKey(day.date)" class="calendar__day" role="gridcell">
             <span class="calendar__number">{{ day.date.getDate() }}</span>
@@ -179,34 +181,34 @@ function instagramEmbedUrl(url) {
         </template>
       </div>
     </div>
-    <p v-if="!preview && !loading && !loadError" class="board__footnote">{{ viewMode === 'list' ? `Mostrando ${visibleAnnouncements.length} anuncios oficiales` : hasCalendarEvents ? 'Selecciona un evento para ver el anuncio completo' : 'No hay eventos en estas cuatro semanas.' }}</p>
+    <p v-if="!preview && !loading && !loadError" class="board__footnote">{{ viewMode === 'list' ? t.count(visibleAnnouncements.length) : hasCalendarEvents ? t.selectEvent : t.noEvents }}</p>
   </section>
 
   <Transition name="modal">
     <div v-if="expandedAnnouncement" class="modal-backdrop" @click.self="closeExpanded" @keydown.esc="closeExpanded">
       <section class="expanded-card" role="dialog" aria-modal="true" :aria-labelledby="`expanded-title-${expandedAnnouncement.id}`">
         <div class="expanded-card__header">
-          <div class="expanded-card__banner"><span class="category">{{ expandedAnnouncement.category }}</span><span v-if="expandedAnnouncement.featured" class="pinned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-2 2-1.5-1.5-4 4v3L12 19l-3.5-3.5-4 4-1-1 4-4L4 11l1.5-1.5h3l4-4L11 4l3-1Z" /></svg>Fijado</span></div>
-          <button class="expanded-card__close" type="button" aria-label="Cerrar anuncio ampliado" ref="closeButton" @click="closeExpanded"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z" /></svg></button>
+          <div class="expanded-card__banner"><span class="category">{{ expandedAnnouncement.category }}</span><span v-if="expandedAnnouncement.featured" class="pinned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-2 2-1.5-1.5-4 4v3L12 19l-3.5-3.5-4 4-1-1 4-4L4 11l1.5-1.5h3l4-4L11 4l3-1Z" /></svg>{{ t.pinned }}</span></div>
+          <button class="expanded-card__close" type="button" :aria-label="t.close" ref="closeButton" @click="closeExpanded"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z" /></svg></button>
         </div>
         <p class="expanded-card__date">{{ expandedAnnouncement.date }}</p>
         <h2 :id="`expanded-title-${expandedAnnouncement.id}`">{{ expandedAnnouncement.title }}</h2>
         <p class="expanded-card__copy">{{ expandedAnnouncement.excerpt }}</p>
-        <div class="expanded-card__location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z" /></svg><div><small>LUGAR Y HORA</small><strong>{{ expandedAnnouncement.location }}</strong></div></div>
+        <div v-if="expandedAnnouncement.location" class="expanded-card__location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z" /></svg><div><small>{{ t.whenWhere }}</small><strong>{{ expandedAnnouncement.location }}</strong></div></div>
         <div v-if="instagramEmbedUrl(expandedAnnouncement.instagramUrl)" class="instagram-embed">
           <div class="instagram-embed__heading">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6Zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" /></svg>
-            <a :href="expandedAnnouncement.instagramUrl" target="_blank" rel="noopener noreferrer">Ver publicación en Instagram</a>
+            <a :href="expandedAnnouncement.instagramUrl" target="_blank" rel="noopener noreferrer">{{ t.instagram }}</a>
           </div>
           <iframe
             :src="instagramEmbedUrl(expandedAnnouncement.instagramUrl)"
-            :title="`Publicación de Instagram relacionada con ${expandedAnnouncement.title}`"
+            :title="t.post(expandedAnnouncement.title)"
             loading="lazy"
             allowtransparency="true"
             scrolling="no"
           />
         </div>
-        <p class="expanded-card__notice">Anuncio oficial de CECIA–RUM · Solo informativo</p>
+        <p class="expanded-card__notice">{{ t.notice }}</p>
       </section>
     </div>
   </Transition>

@@ -1,31 +1,18 @@
 <script setup>
+import { useLanguage } from '../i18n/index.js'
 import TopBar from '../components/topBar.vue'
 import ReusableTitleTextIcon from '../components/reusableTitleTextIcon.vue'
 import BoardMembers from '../components/boardMembers.vue'
 import JoinUs from '../components/joinUs.vue'
 import BottomBar from '../components/bottomBar.vue'
-import whosIcon from '../assets/whos.svg'
-import whatsIcon from '../assets/whats.svg'
-import { mission, vision } from '../data/principles.js'
+import { usePrinciples } from '../data/principles.js'
 import campusPhoto from '../assets/celis.jpg'
 import { getJoinFormUrl } from '../utils/joinForm.js'
 import SocialMedia from '../components/socialMedia.vue';
 
 const formUrl = getJoinFormUrl()
-const goals = [
-  {
-    title: 'Acercar la profesión al salón de clases',
-    text: 'Invitar a profesionales de la ingeniería y la agrimensura a compartir cómo toman decisiones en proyectos reales.',
-  },
-  {
-    title: 'Aprender entre disciplinas',
-    text: 'Organizar talleres en los que estudiantes de distintos programas trabajen juntos en un mismo problema.',
-  },
-  {
-    title: 'Servir a la comunidad',
-    text: 'Colaborar con organizaciones de Mayagüez para identificar necesidades y proponer proyectos de servicio estudiantil.',
-  },
-]
+const principles = usePrinciples()
+const { t } = useLanguage()
 </script>
 
 <template>
@@ -33,13 +20,13 @@ const goals = [
     <TopBar />
     <hr />
   </div>
-  <div class="about-page" lang="es">
+  <div class="about-page">
     <section class="intro" aria-labelledby="about-title">
       <img class="intro__image" :src="campusPhoto" alt="" fetchpriority="high" />
       <div class="content">
-        <h1 id="about-title">Somos CECIA-RUM</h1>
+        <h1 id="about-title">{{ t.about }}</h1>
         <RouterLink class="intro__link" to="/about#board">
-          Conoce a la directiva
+          {{ t.meet }}
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 4v16m-7-7 7 7 7-7" />
@@ -50,23 +37,13 @@ const goals = [
 
     <hr />
     <div class="content principles">
-      <ReusableTitleTextIcon
-        compact
-        title="¿Quiénes somos?"
-        :icon="whosIcon"
-        text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. "
-      />
+      <ReusableTitleTextIcon compact v-bind="principles.who" />
       <hr />
-      <ReusableTitleTextIcon
-        compact
-        title="¿Qué hacemos?"
-        :icon="whatsIcon"
-        text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-      />
+      <ReusableTitleTextIcon compact v-bind="principles.what" />
       <hr class="row-divider" />
-      <ReusableTitleTextIcon compact v-bind="mission" />
+      <ReusableTitleTextIcon compact v-bind="principles.mission" />
       <hr />
-      <ReusableTitleTextIcon compact v-bind="vision" />
+      <ReusableTitleTextIcon compact v-bind="principles.vision" />
     </div>
 
     <hr />
@@ -74,9 +51,9 @@ const goals = [
     <hr />
 
     <section class="content goals" aria-labelledby="goals-title">
-      <h2 id="goals-title">Nuestras metas</h2>
+      <h2 id="goals-title">{{ t.goalsTitle }}</h2>
       <ol>
-        <li v-for="(goal, index) in goals" :key="goal.title">
+        <li v-for="(goal, index) in t.goals" :key="goal.title">
           <span aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
           <div>
             <h3>{{ goal.title }}</h3>

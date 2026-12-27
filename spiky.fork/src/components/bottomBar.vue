@@ -1,4 +1,5 @@
 <script setup>
+import { useLanguage } from '../i18n/index.js'
 import { RouterLink } from 'vue-router'
 import ceciaLogo from '../assets/ceciarum-logo.svg'
 import mayaguezLogo from '../assets/ciapr-mayaguez-logo.png'
@@ -6,16 +7,12 @@ import ciaprLogo from '../assets/ciapr-logo.png'
 
 const year = new Date().getFullYear()
 const contacts = ['CIAPR Mayagüez', 'CECIA-RUM']
-const pages = [
-  { name: 'Inicio', path: '/' },
-  { name: '¡Únete!', path: '/join' },
-  { name: 'Acerca de', path: '/about' },
-  { name: 'Anuncios', path: '/news' },
-]
+const pages = ['home', 'join', 'about', 'news']
+const { t } = useLanguage()
 </script>
 
 <template>
-  <footer class="bot-bar" lang="es">
+  <footer class="bot-bar">
     <div class="bot-bar__inner">
       <div class="bot-bar__top">
         <div class="bot-bar__contacts">
@@ -29,30 +26,30 @@ const pages = [
           </section>
         </div>
 
-        <nav class="bot-bar__nav" aria-label="Navegación del pie de página">
-          <h2 class="bot-bar__heading">Navegación</h2>
+        <nav class="bot-bar__nav" :aria-label="t.footerNav">
+          <h2 class="bot-bar__heading">{{ t.navigation }}</h2>
           <ul>
-            <li v-for="page in pages" :key="page.path">
-              <RouterLink :to="page.path">{{ page.name }}</RouterLink>
+            <li v-for="page in pages" :key="page">
+              <RouterLink :to="{ name: page }">{{ t.nav[page] }}</RouterLink>
             </li>
           </ul>
         </nav>
       </div>
 
       <div class="bot-bar__logos">
-        <img :src="mayaguezLogo" alt="CIAPR, Capítulo de Mayagüez" width="80" height="80" />
+        <img :src="mayaguezLogo" :alt="t.ciaprLogo" width="80" height="80" />
         <img
           class="bot-bar__chapter-logo"
           :src="ceciaLogo"
-          alt="CECIA-RUM, Capítulo Estudiantil"
+          :alt="t.chapterLogo"
           width="74"
           height="74"
         />
-        <img :src="ciaprLogo" alt="Colegio de Ingenieros y Agrimensores de Puerto Rico" width="80" height="80" />
+        <img :src="ciaprLogo" :alt="t.college" width="80" height="80" />
       </div>
 
       <p class="bot-bar__copyright">
-        ©{{ year }} Capítulo Estudiantil del Colegio de Ingenieros y Agrimensores de UPR Mayagüez
+        ©{{ year }} {{ t.copyright }}
       </p>
     </div>
   </footer>

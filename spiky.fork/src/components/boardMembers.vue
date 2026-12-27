@@ -1,7 +1,9 @@
 <script setup>
+import { useLanguage } from '../i18n/index.js'
 import { computed, onMounted, onBeforeUnmount, ref, useId, watch } from 'vue'
 import BoardMemberCard from './boardMemberCard.vue'
 import { groupBoardMembers, resolveMemberPhoto } from '../utils/boardMembers.js'
+import { localizeMember } from '../i18n/content.js'
 import { loadPublic } from '../utils/content.js'
 
 const props = defineProps({
@@ -11,7 +13,17 @@ const props = defineProps({
 const titleId = useId()
 const representativesId = useId()
 const members = ref([])
-const groups = computed(() => groupBoardMembers(members.value, props.directory))
+const { language, t } = useLanguage()
+// Group by the original role so switching languages preserves colors and layout.
+const groups = computed(() => groupBoardMembers(members.value, props.directory).map(group => {
+  const translate = member => localizeMember(member, language.value)
+  return {
+    id: group.id,
+    featured: group.featured.map(translate),
+    compact: group.compact.map(translate),
+    pending: group.pending.map(translate),
+  }
+}))
 const loading = ref(true)
 const error = ref(false)
 let controller
@@ -46,20 +58,20 @@ onBeforeUnmount(() => controller?.abort())
 </script>
 
 <template>
-  <section :id="directory ? 'board' : 'directiva'" class="board" :aria-labelledby="titleId" lang="es">
+  <section :id="directory ? 'board' : 'directiva'" class="board" :aria-labelledby="titleId">
     <div class="board__inner">
       <header class="board__header">
-        <h2 :id="titleId">{{ directory ? 'Nuestra directiva' : 'La Directiva' }}</h2>
-        <p class="board__intro">Conoce al equipo que representa a nuestro capítulo estudiantil.</p>
+        <h2 :id="titleId">{{ directory ? t.directory : t.board }}</h2>
+        <p class="board__intro">{{ t.boardIntro }}</p>
       </header>
       <div class="board__content" :aria-busy="loading">
-        <p v-if="loading" class="board__status" role="status">Cargando directiva…</p>
+        <p v-if="loading" class="board__status" role="status">{{ t.boardLoading }}</p>
         <div v-else-if="error" class="board__status" role="alert">
-          <p>No pudimos cargar la directiva. Inténtalo de nuevo.</p>
-          <button type="button" @click="loadMembers">Reintentar</button>
+          <p>{{ t.boardError }}</p>
+          <button type="button" @click="loadMembers">{{ t.retry }}</button>
         </div>
         <p v-else-if="!groups.length" class="board__status" role="status">
-          Próximamente conocerás a nuestra directiva.
+          {{ t.boardEmpty }}
         </p>
         <template v-else>
           <section
@@ -68,7 +80,7 @@ onBeforeUnmount(() => controller?.abort())
             :class="{ 'board__representatives': group.id === 'representatives' }"
             :aria-labelledby="group.id === 'representatives' ? representativesId : titleId"
           >
-            <h2 v-if="group.id === 'representatives'" :id="representativesId">Representantes por departamento</h2>
+            <h2 v-if="group.id === 'representatives'" :id="representativesId">{{ t.representatives }}</h2>
             <ul v-if="group.featured.length" class="board__grid">
               <li v-for="(member, index) in group.featured" :key="`${member.name}-${index}`">
                 <BoardMemberCard :member="member" :show-initials="directory" />
@@ -82,14 +94,14 @@ onBeforeUnmount(() => controller?.abort())
             <dl v-if="group.pending.length" class="board__pending">
               <div v-for="(member, index) in group.pending" :key="`${member.position}-${index}`">
                 <dt :style="{ color: member.color }">{{ member.position }}</dt>
-                <dd>Por confirmar</dd>
+                <dd>{{ t.pending }}</dd>
               </div>
             </dl>
           </section>
         </template>
       </div>
       <div v-if="!directory" class="board__more">
-        <RouterLink to="/about#board" class="join-us__link">¡Conoce a tus representantes!</RouterLink>
+        <RouterLink to="/about#board" class="join-us__link">{{ t.meetReps }}</RouterLink>
       </div>
     </div>
 

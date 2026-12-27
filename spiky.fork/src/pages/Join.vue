@@ -1,4 +1,5 @@
 <script setup>
+import { useLanguage } from '../i18n/index.js'
 import { getJoinFormUrl } from '../utils/joinForm.js'
 import TopBar from '../components/topBar.vue'
 import BottomBar from '../components/bottomBar.vue'
@@ -8,44 +9,42 @@ import SocialMedia from '../components/socialMedia.vue';
 
 const formUrl = getJoinFormUrl()
 
+const { t } = useLanguage()
 </script>
 
 <template>
   <TopBar />
-  <main class="join-page" lang="es">
+  <main class="join-page">
     <section class="join-panel" aria-labelledby="join-title">
       <div class="join-panel__icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm-7 16c0-4 3.1-7 7-7 1.1 0 2.1.2 3 .7l-1 1.8A5 5 0 0 0 7 20h5v2H5v-2Zm13-6v3h3v2h-3v3h-2v-3h-3v-2h3v-3h2Z" /></svg>
       </div>
       
-      <h1 id="join-title">Únete a CECIA!</h1>
+      <h1 id="join-title">{{ t.joinTitle }}</h1>
 
-      <p class="join-panel__copy">Forma parte de una comunidad de futuros profesionales de la ingeniería y la agrimensura en el Recinto Universitario de Mayagüez.</p>
+      <p class="join-panel__copy">{{ t.joinIntro }}</p>
 
       <div class="membership-grid">
         <section class="membership-section" aria-labelledby="perks-title">
-          <p class="membership-section__label">BENEFICIOS</p>
-          <h2 id="perks-title">¿Qué incluye tu membresía?</h2>
-          <ul class="perks-list">
-            <li><span>01</span><div><strong>Sample 1</strong><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div></li>
-            <li><span>02</span><div><strong>Sample 2</strong><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div></li>
-          </ul>
+          <p class="membership-section__label">{{ t.benefits }}</p>
+          <h2 id="perks-title">{{ t.included }}</h2>
+          <p>{{ t.benefitsPending }}</p>
         </section>
 
         <aside class="cost-card" aria-labelledby="cost-title">
-          <p class="membership-section__label">COSTO</p>
-          <h2 id="cost-title">$XX /año</h2>
-          <p>La cuota vigente y las instrucciones de pago se indican en el formulario de solicitud.</p>
-          <strong>Confirma el costo antes de enviar. No se realiza ningún pago desde este sitio web.</strong>
+          <p class="membership-section__label">{{ t.cost }}</p>
+          <h2 id="cost-title">$XX /{{ t.year }}</h2>
+          <p>{{ t.fee }}</p>
+          <strong>{{ t.payment }}</strong>
           
         </aside>
       </div>
 
       <div class="application-area">
-        <h2>¿Listo para unirte?</h2>
-        <p v-if="formUrl">Completa la solicitud oficial. El formulario se abrirá en una pestaña nueva.</p>
-        <a v-if="formUrl" class="form-button" :href="formUrl" target="_blank" rel="noopener noreferrer">Completar solicitud en Google Forms</a>
-        <div v-else class="configuration-notice" role="status">El formulario estará disponible próximamente.</div>
+        <h2>{{ t.ready }}</h2>
+        <p v-if="formUrl">{{ t.applyInfo }}</p>
+        <a v-if="formUrl" class="form-button" :href="formUrl" target="_blank" rel="noopener noreferrer">{{ t.forms }}</a>
+        <div v-else class="configuration-notice" role="status">{{ t.formPending }}</div>
       </div>
     </section>
   </main>
