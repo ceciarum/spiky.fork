@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.approved == true;
+    }
+    // Only the project owner (via console/IAM) manages membership.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    match /settings/csvImport {
+      allow get: if admin();
+      allow create: if admin() && request.resource.data.keys().hasOnly(['complete'])
+        && request.resource.data.complete == true;
+    }
+
+    function text(value, limit) {
+      return value is string && value.size() <= limit;
+    }
+    function required(value, limit) {
+      return text(value, limit) && value.matches('.*\\S.*');
+    }
+    function member(d) {
+      return d.keys().hasOnly(['position','name','degree','photo','sortOrder'])
+        && required(d.position, 120) && text(d.name, 120) && text(d.degree, 180)
+        && text(d.photo, 1024)
+        && (d.photo == '' || d.photo.matches('https://[^\\s]+')
+            || d.photo.matches('/?[^/:\\\\][^:\\\\]*'));
+    }
+    function announcement(d) {
+      return d.keys().hasOnly(['title','excerpt','category','date','location','featured','instagramUrl','sortOrder'])
+        && required(d.title, 160) && text(d.excerpt, 3000) && required(d.category, 60)
+        && text(d.location, 200) && d.featured is bool
+        && d.date is string && d.date.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        && text(d.instagramUrl, 512) && (d.instagramUrl == '' ||
+          d.instagramUrl.matches('https://(www\\.)?instagram\\.com/(p|reel)/[A-Za-z0-9_-]+/?(\\?[^\\s]*)?'));
+    }
+    function valid(kind, d) {
+      return d.sortOrder is int && d.sortOrder >= 1 && d.sortOrder <= 99999
+        && ((kind == 'boardMembers' && member(d)) ||
+            (kind == 'announcements' && announcement(d)));
+    }
+
+    match /{kind}/{item} {
+      allow read: if kind in ['boardMembers', 'announcements'];
+      allow create, update: if kind in ['boardMembers', 'announcements']
+        && admin() && valid(kind, request.resource.data);
+      allow delete: if kind in ['boardMembers', 'announcements'] && admin();
+    }
+    match /drafts/{kind}/items/{item} {
+      allow read, delete: if kind in ['boardMembers', 'announcements'] && admin();
+      allow create, update: if admin() && valid(kind, request.resource.data);
+    }
+  }
+}

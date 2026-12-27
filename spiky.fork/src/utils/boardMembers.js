@@ -1,5 +1,5 @@
 // Supports UTF-8 BOMs, CRLF, quoted commas/newlines, and escaped quotes.
-export function parseBoardMembers(source) {
+export function parseCsvRows(source, required) {
   const text = source.replace(/^\uFEFF/, '')
   const rows = []
   let row = []
@@ -45,16 +45,20 @@ export function parseBoardMembers(source) {
   finishRow()
 
   const headers = rows.shift()?.map((header) => header.toLowerCase()) ?? []
-  const required = ['position', 'name', 'degree', 'photo']
   if (new Set(headers).size !== headers.length || required.some((key) => !headers.includes(key))) {
-    throw new Error('CSV must include position, name, degree, and photo headers.')
+    throw new Error(`CSV must include ${required.join(', ')}.`)
   }
   // A role may be entered before the member's details are available.
   const columns = required.map(key => [key, headers.indexOf(key)])
   return rows.map((values, index) => {
     if (values.length > headers.length) throw new Error(`Too many columns in record ${index + 2}.`)
     return Object.fromEntries(columns.map(([key, column]) => [key, values[column] ?? '']))
-  }).filter(member => member.position || member.name)
+  })
+}
+
+export function parseBoardMembers(source) {
+  return parseCsvRows(source, ['position', 'name', 'degree', 'photo'])
+    .filter(member => member.position || member.name)
 }
 
 const positionColors = [

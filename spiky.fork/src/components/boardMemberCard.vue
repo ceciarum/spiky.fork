@@ -81,7 +81,8 @@ watch(() => props.member.photo, () => { photoFailed.value = false })
 }
 .member-card__portrait {
   aspect-ratio: 1 / 1.05;
-  margin: 0 16px;
+  width: min(100%, 250px);
+  margin: 0 auto;
   overflow: hidden;
   border-radius: 10px;
   background: #eaf2ed;
@@ -122,10 +123,6 @@ watch(() => props.member.photo, () => { photoFailed.value = false })
   font-size: 13.8px;
   line-height: 1.25;
   text-wrap: balance;
-}
-.member-card--compact .member-card__portrait {
-  width: min(62%, 110px);
-  margin: 0 auto;
 }
 .member-card--compact .member-card__initials { font-size: 32px; }
 .member-card--compact .member-card__details { padding: 13px 9px 15px; }

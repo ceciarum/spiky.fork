@@ -1,11 +1,12 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, useId, watch } from 'vue'
 import BoardMemberCard from './boardMemberCard.vue'
-import { groupBoardMembers, parseBoardMembers, resolveMemberPhoto } from '../utils/boardMembers.js'
+import { groupBoardMembers, resolveMemberPhoto } from '../utils/boardMembers.js'
+import { loadPublic } from '../utils/content.js'
 
 const props = defineProps({
   directory: Boolean,
-  csvUrl: { type: String, default: `${import.meta.env.BASE_URL}data/directive-board.csv` },
+  csvUrl: String,
 })
 const titleId = useId()
 const representativesId = useId()
@@ -22,9 +23,7 @@ async function loadMembers() {
   loading.value = true
   error.value = false
   try {
-    const response = await fetch(props.csvUrl, { signal: request.signal, cache: 'no-cache' })
-    if (!response.ok) throw new Error('Could not load the board CSV.')
-    const records = parseBoardMembers(await response.text())
+    const records = await loadPublic('boardMembers', props.csvUrl, request.signal)
     if (request.signal.aborted) return
     const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
     members.value = records.map((member) => ({
@@ -142,14 +141,16 @@ onBeforeUnmount(() => controller?.abort())
 }
 .board__intro { margin: 0; color: #5c7063; font-size: 15px; line-height: 1.6; }
 .board__grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 2000px;
+  gap: 14px;
+  margin: 0 auto;
   padding: 0;
   list-style: none;
 }
-.board__grid li { display: grid; min-width: 0; }
+.board__grid li { display: grid; min-width: 0; flex: 0 1 500px; }
 .board__representatives {
   margin-top: clamp(36px, 5vw, 60px);
   padding-top: clamp(30px, 4vw, 48px);
@@ -161,16 +162,7 @@ onBeforeUnmount(() => controller?.abort())
   text-align: center;
   text-wrap: balance;
 }
-.board__grid--compact {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  margin: 28px auto 0;
-}
-.board__grid--compact li { flex: 0 1 176px; }
-/* Center the seven representatives in rows of four and three. */
-.board__representatives .board__grid--compact { max-width: 746px; }
+.board__grid--compact { margin-top: 28px; }
 .board__status { margin: 0; padding: 40px 20px; text-align: center; font-size: 15px; }
 .board__status p { margin: 0; }
 .board__status button {
@@ -185,26 +177,13 @@ onBeforeUnmount(() => controller?.abort())
 }
 .board__status button:hover { background: #194c32; }
 .board__status button:focus-visible { outline: 3px solid #397451; outline-offset: 4px; }
-@media (max-width: 1000px) {
-  .board__grid:not(.board__grid--compact) {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 18px;
-  }
-  .board__grid:not(.board__grid--compact) li { flex: 0 1 min(240px, (100% - 36px) / 3); }
-}
-@media (max-width: 700px) {
-  .board__grid:not(.board__grid--compact) li { flex-basis: min(250px, (100% - 18px) / 2); }
-}
 @media (max-width: 540px) {
   .board { padding: 48px 22px 56px; }
-  .board__grid { max-width: 340px; margin: 0 auto; }
-  .board__grid:not(.board__grid--compact) li { flex-basis: 100%; }
+  .board__grid { max-width: 340px; gap: 18px; }
+  .board__grid li { flex-basis: 100%; }
   .board__more { padding: 32px 0 0; }
   .board__more .join-us__link { font-size: 17px; box-sizing: border-box; text-wrap: balance; }
   .board__grid--compact { max-width: 356px; margin-top: 24px; gap: 9px; }
-  .board__grid--compact li { flex-basis: 356px; }
   .board__header { margin-bottom: 28px; }
 }
     .welcome-btn {

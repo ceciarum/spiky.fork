@@ -4,8 +4,8 @@ import ReusableTitleTextIcon from '../components/reusableTitleTextIcon.vue'
 import BoardMembers from '../components/boardMembers.vue'
 import JoinUs from '../components/joinUs.vue'
 import BottomBar from '../components/bottomBar.vue'
-import teamIcon from '../assets/team.svg'
-import workshopsIcon from '../assets/workshops.svg'
+import whosIcon from '../assets/whos.svg'
+import whatsIcon from '../assets/whats.svg'
 import { mission, vision } from '../data/principles.js'
 import campusPhoto from '../assets/celis.jpg'
 import { getJoinFormUrl } from '../utils/joinForm.js'
@@ -53,14 +53,14 @@ const goals = [
       <ReusableTitleTextIcon
         compact
         title="¿Quiénes somos?"
-        :icon="teamIcon"
+        :icon="whosIcon"
         text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. "
       />
       <hr />
       <ReusableTitleTextIcon
         compact
         title="¿Qué hacemos?"
-        :icon="workshopsIcon"
+        :icon="whatsIcon"
         text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
       />
       <hr class="row-divider" />

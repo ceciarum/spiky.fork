@@ -8,6 +8,11 @@ import Join from '../pages/Join.vue'
 
 const routes = [
   {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('../pages/Admin.vue')
+  },
+  {
     path: '/',
     name: 'home',
     component: Home

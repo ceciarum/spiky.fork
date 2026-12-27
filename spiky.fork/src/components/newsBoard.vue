@@ -1,16 +1,18 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { displayDate, loadPublic } from '../utils/content.js'
 
-const props = defineProps({ preview: Boolean })
+const props = defineProps({ preview: Boolean, previewItem: Object })
 const viewMode = ref('list')
 const expandedAnnouncement = ref(null)
 const announcements = ref([])
 const loadError = ref('')
 const loading = ref(true)
 const visibleAnnouncements = computed(() => {
+  if (props.previewItem) return [{ ...props.previewItem, date: displayDate(props.previewItem.date) }]
   if (!props.preview) return announcements.value
-  // Keep CSV order within the pinned and unpinned groups.
+  // Keep display order within the pinned and unpinned groups.
   return [...announcements.value].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3)
 })
 
@@ -71,54 +73,17 @@ const calendarRange = computed(() => {
   return `${format(first)} – ${format(last)}`
 })
 
-function parseCsv(text) {
-  const rows = []
-  let row = []
-  let value = ''
-  let quoted = false
-
-  for (let index = 0; index < text.length; index += 1) {
-    const character = text[index]
-    if (character === '"' && quoted && text[index + 1] === '"') {
-      value += '"'
-      index += 1
-    } else if (character === '"') {
-      quoted = !quoted
-    } else if (character === ',' && !quoted) {
-      row.push(value)
-      value = ''
-    } else if ((character === '\n' || character === '\r') && !quoted) {
-      if (character === '\r' && text[index + 1] === '\n') index += 1
-      row.push(value)
-      if (row.some((cell) => cell.trim())) rows.push(row)
-      row = []
-      value = ''
-    } else {
-      value += character
-    }
-  }
-
-  if (value || row.length) {
-    row.push(value)
-    rows.push(row)
-  }
-
-  const [headers, ...records] = rows
-  return records.map((record) => Object.fromEntries(headers.map((header, index) => [header.trim(), record[index]?.trim() ?? ''])))
-}
-
 onMounted(async () => {
+  if (props.previewItem) {
+    loading.value = false
+    return
+  }
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/announcements.csv`)
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    announcements.value = parseCsv(await response.text()).map((item) => ({
-      ...item,
-      id: Number(item.id),
-      featured: item.featured?.toLowerCase() === 'true',
-    }))
+    const rows = await loadPublic('announcements')
+    announcements.value = rows.map(item => ({ ...item, date: displayDate(item.date) }))
   } catch (error) {
     loadError.value = 'No se pudieron cargar los anuncios. Intenta nuevamente más tarde.'
-    console.error('Unable to load announcements CSV:', error)
+    console.error('Unable to load announcements:', error)
   } finally {
     loading.value = false
   }
@@ -139,8 +104,8 @@ function instagramEmbedUrl(url) {
 </script>
 
 <template>
-  <section class="board" :class="{ 'board--preview': preview }" lang="es" aria-labelledby="board-title">
-    <div class="board__heading">
+  <section class="board" :class="{ 'board--preview': preview, 'board--single': previewItem }" lang="es" :aria-labelledby="previewItem ? undefined : 'board-title'">
+    <div v-if="!previewItem" class="board__heading">
       <h2 id="board-title">{{ preview ? 'Anuncios' : 'Tablón de anuncios' }}</h2>
       <RouterLink v-if="preview" class="all-news" to="/news">
         Ver todos los anuncios
@@ -389,4 +354,6 @@ function instagramEmbedUrl(url) {
   .board--preview .board__heading { align-items: flex-start; }
   .board--preview .announcement-list { grid-template-columns: minmax(0, 1fr); }
 }
+.board.board--single { padding: 0; background: transparent; }
+.board--single .announcement-list { grid-template-columns: minmax(0, 1fr); }
 </style>

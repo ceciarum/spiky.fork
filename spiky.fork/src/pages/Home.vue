@@ -3,7 +3,7 @@
 import TopBar  from '../components/topBar.vue';
 import WelcomePoster from '../components/welcomePoster.vue';
 import ReusableTitleTextIcon from '../components/reusableTitleTextIcon.vue';
-import { mission, vision } from '../data/principles.js';
+import { mission, vision, whos, whats } from '../data/principles.js';
 import BottomBar from '../components/bottomBar.vue';
 import BoardMembers from '../components/boardMembers.vue';
 import NewsBoard from '../components/newsBoard.vue';
@@ -19,9 +19,9 @@ import SocialMedia from '../components/socialMedia.vue';
   <WelcomePoster />
   <hr />
   <div id="about" class="home-principles" lang="es">
-    <ReusableTitleTextIcon compact v-bind="mission" />
+    <ReusableTitleTextIcon compact v-bind="whos" />
     <hr />
-    <ReusableTitleTextIcon id="about2" compact v-bind="vision" />
+    <ReusableTitleTextIcon id="about2" compact v-bind="whats" />
   </div>
   <hr />
   <BoardMembers />

@@ -1,5 +1,7 @@
 # Edit the board roster
 
+These CSV instructions apply before migration. After switching to Firestore, use the [admin dashboard](admin.md) and the ordering field.
+
 Home shows the first five named members in `public/data/directive-board.csv`. About shows all named members in CSV order, followed by roles without names marked “Por confirmar”. Fill in a name to move that role into the directory.
 
 | Column | Card content |
