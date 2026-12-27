@@ -43,4 +43,8 @@ hr {
 @media(max-width:760px){.news-hero{padding:64px 22px 58px}.news-hero__inner{grid-template-columns:1fr;gap:36px}.read-only-note{max-width:380px}}
 .news-hero{isolation:isolate;background:#092e20}.news-hero:before{position:absolute;z-index:0;inset:-24px;background-image:linear-gradient(110deg,rgba(3,38,24,.9),rgba(9,65,41,.62)),var(--hero-image);background-position:center;background-size:cover;filter:blur(10px);content:''}.news-hero:after{display:none}.news-hero__inner{z-index:1}
 .news-hero h1:lang(en) { font-size: clamp(28px, 9.5vw, 106px); overflow-wrap: anywhere; }
+.announcement__content > p,
+.expanded-card__copy {
+  white-space: pre-line;
+}
 </style>
