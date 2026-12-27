@@ -84,7 +84,7 @@ async function logout() {
         <h1>CEP CECIA-RUM</h1>
         <p v-if="state === 'checking'" role="status">Verificando acceso…</p>
         <template v-else-if="state === 'login'">
-          <p>Authorized upr.edu accounts only. Verify with Google to edit Contents</p>
+          <p>Authorized editors only. Verify with Google to edit Contents</p>
           <button class="primary" @click="login">Verify with Google <span>→</span></button>
           <p v-if="problem" role="alert">{{ problem }}</p>
         </template>
