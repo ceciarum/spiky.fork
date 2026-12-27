@@ -84,13 +84,13 @@ async function logout() {
         <h1>CEP CECIA-RUM</h1>
         <p v-if="state === 'checking'" role="status">Verificando acceso…</p>
         <template v-else-if="state === 'login'">
-          <p>Authorized editors only. Verify with Google to edit Contents</p>
+          <p>Authorized upr.edu accounts only. Verify with Google to edit Contents</p>
           <button class="primary" @click="login">Verify with Google <span>→</span></button>
           <p v-if="problem" role="alert">{{ problem }}</p>
         </template>
         <p v-else-if="state === 'config'" role="alert">Falta la configuración de Firebase. Consulta la guía de administración del proyecto.</p>
         <template v-else>
-          <p v-if="state === 'denied'">Access Denied. Share your UID with an Administrator.</p>
+          <p v-if="state === 'denied'">Access Denied. Share your UID with an Administrator to get access.</p>
           <p v-else role="alert">No permissions found.</p>
           <code v-if="user">UID · {{ user.uid }}</code>
           <button class="primary" @click="check(user)">Volver a verificar</button>
