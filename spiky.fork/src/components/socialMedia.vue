@@ -2,8 +2,8 @@
 import { useLanguage } from '../i18n/index.js'
 // Add the full profile URLs to activate each link.
 const profiles = [
-  { name: 'Instagram', url: '' },
-  { name: 'LinkedIn', url: '' },
+  { name: 'Instagram', url: 'https://www.instagram.com/cecia_rum/' },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/company/cap%C3%ADtulo-estudiantil-del-colegio-de-ingenieros-y-agrimensores-cecia-upr-mayag%C3%BCez/home/?viewAsMember=true' },
 ]
 const { t } = useLanguage()
 </script>
