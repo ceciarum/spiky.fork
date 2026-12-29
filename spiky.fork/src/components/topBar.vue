@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useLanguage } from '../i18n/index.js'
 
 const route = useRoute()
+const version = __SITE_VERSION__
 const { language, t, selectLanguage } = useLanguage()
 const visiblePages = computed(() => Object.keys(t.value.nav).filter(name => name !== route.name))
 </script>
@@ -14,7 +15,12 @@ const visiblePages = computed(() => Object.keys(t.value.nav).filter(name => name
       <img class="cecia" src="../assets/ceciarum-logo.svg" alt="CECIA-RUM">
     </RouterLink>
     <div class="title-subtitle-container">
-      <p class="title">CECIA - RUM</p>
+      <p class="title">
+        CECIA-RUM
+        <small v-if="version" class="top-bar__version" :title="t.version">
+          <span class="top-bar__nav">{{ t.version }}  {{ version }}</span>
+        </small>
+      </p>
       <p class="subtitle">{{ t.chapter }}<br>{{ t.college }}<br>{{ t.university }}</p>
     </div>
 
@@ -40,7 +46,17 @@ const visiblePages = computed(() => Object.keys(t.value.nav).filter(name => name
 <style scoped>
 .top-bar { gap: clamp(14px, 2vw, 32px); }
 .cecia { display: block; }
-.title { line-height: 1.1; }
+.title { display: flex; align-items: center; gap: 10px; line-height: 1.1; white-space: nowrap; }
+.top-bar__version {
+  padding: 4px 9px;
+  border: 1px solid #009747;
+  border-radius: 20px;
+  background: #003314;
+  color: #ffffff;
+  font: 500 12px/1.25 'Google Sans Code', monospace;
+  letter-spacing: normal;
+}
+.top-bar__version span { font-family: JetBrains Mono, monospace; }
 .top-bar__nav { gap: clamp(10px, 1.5vw, 24px); }
 .top-bar__nav a { white-space: nowrap; }
 .language {
@@ -92,9 +108,16 @@ const visiblePages = computed(() => Object.keys(t.value.nav).filter(name => name
     line-height: 1.2;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 760px) {
+  .title { gap: 6px; }
+  .top-bar__version { padding: 3px 6px; font-size: 11px; }
+  .top-bar__version span { display: none; }
+}
+@media (max-width: 390px) {
   .top-bar { padding-inline: 8px; gap: 6px; }
   .cecia { width: 42px; }
+  .title { font-size: 16px; }
+  .language button { width: 36px; }
 }
 @media (min-width: 680px) and (max-width: 1160px) {
   .top-bar { grid-template-columns: auto auto 1fr auto; gap: 14px; }

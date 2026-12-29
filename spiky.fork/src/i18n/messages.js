@@ -1,4 +1,5 @@
 export const es = {
+  version: 'spiky.fork version',
   nav: { home: 'Inicio', news: 'Anuncios', about: 'Acerca de', join: '¡Únete!' },
   mainNav: 'Navegación principal', language: 'Idioma', footerNav: 'Navegación del pie de página',
   navigation: 'Navegación', chapter: 'Capítulo Estudiantil del',
@@ -61,6 +62,7 @@ export const es = {
 }
 
 export const en = {
+  version: 'spiky.fork version',
   nav: { home: 'Home', news: 'Announcements', about: 'About', join: 'Join us' },
   mainNav: 'Main navigation', language: 'Language', footerNav: 'Footer navigation',
   navigation: 'Navigation', chapter: 'Student Chapter of the',
