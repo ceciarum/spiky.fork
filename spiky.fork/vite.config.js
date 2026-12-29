@@ -14,7 +14,7 @@ function siteVersion() {
       throw new Error('Full Git history is required to count commits.')
     }
     const count = git('rev-list', '--count', 'HEAD')
-    return `beta 0.${count}`
+    return `beta 0.${count - 1}`
   } catch (error) {
     // A source archive or shallow checkout cannot provide a reliable version.
     console.warn('Omitting the site version:', error.message)
